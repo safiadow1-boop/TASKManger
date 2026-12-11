@@ -46,11 +46,20 @@ app.delete("/api/tasks/:id", async (req, res) => {
 });
 
 // ---- Start ----
-const PORT = process.env.PORT || 5000;
+
+// ---- Start ----
+const PORT = process.env.PORT || 5001;
+
+let uri = (process.env.MONGO_URI || "").trim();
+uri = uri.replace(/^MONGO_URI\s*=\s*/i, "").replace(/^["']|["']$/g, "").trim();
+
+// Safe preview: shows only the first 14 characters, never the password
+console.log("URI preview:", JSON.stringify(uri.slice(0, 14)), "length:", uri.length);
+
 mongoose
-  .connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/taskmanager")
+  .connect(uri)
   .then(() => {
     console.log("MongoDB connected");
-    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
   })
   .catch((err) => console.error("MongoDB connection error:", err.message));
